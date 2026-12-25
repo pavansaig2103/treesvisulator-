@@ -2,6 +2,8 @@
 
 TREEBENCH is a React/Vite frontend for exploring and comparing self-balancing search trees.
 
+The tree visualizer includes two saved 15-key starter examples for each of BST, AVL, and Red–Black Tree. The examples live in `src/data/treeExamples.js`; the C++ engine builds and validates their live visualizations.
+
 ## Run locally
 
 ```sh
@@ -54,4 +56,4 @@ Supported commands include tree creation/destruction, insert/search/remove, extr
 
 Import the repository into Vercel and use the included `vercel.json` settings. The `vercel-build` script uses the project-local `cmake-runtime` package, compiles the C++17 engine with tests disabled, and builds the frontend with the same-origin `/api` endpoint enabled. The build environment must provide a C++17 compiler and make or an equivalent CMake generator. The `api/[...path].js` function bundles and launches the Linux engine binary.
 
-Vercel functions are stateless and can restart between requests. Tree sessions are held in the function's in-memory C++ process and are temporary; benchmark reports remain in browser `localStorage`. Long benchmarks are subject to the function duration limit on your Vercel plan. For durable sessions or reliably long-running benchmarks, deploy the C++ API as a separate long-lived service and configure the frontend to use its URL.
+Vercel functions are stateless and can restart between requests. In Vercel mode the browser sends its current keys with each tree action, and the API rebuilds and updates the tree in C++ during that request; the live tree resets to its selected starter example after a page reload. Benchmark reports remain in browser `localStorage`. Long benchmarks are subject to the function duration limit on your Vercel plan. For durable sessions or reliably long-running benchmarks, deploy the C++ API as a separate long-lived service and configure the frontend to use its URL.

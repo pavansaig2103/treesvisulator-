@@ -1,7 +1,7 @@
 export const algorithms = [
-  { id: 'bst', name: 'Binary Search Tree', short: 'BST', color: '#f6b6a6', description: 'Simple by design. Shape follows insertion order.' },
-  { id: 'avl', name: 'AVL Tree', short: 'AVL', color: '#f58a62', description: 'Strictly balanced for consistently fast lookups.' },
-  { id: 'red-black', name: 'Red–Black Tree', short: 'R-B', color: '#e99aa8', description: 'A pragmatic balance between speed and updates.' },
+  { id: 'bst', name: 'Binary Search Tree', short: 'BST', color: '#F7F1EA', description: 'Simple by design. Shape follows insertion order.' },
+  { id: 'avl', name: 'AVL Tree', short: 'AVL', color: '#d596a3', description: 'Strictly balanced for consistently fast lookups.' },
+  { id: 'red-black', name: 'Red–Black Tree', short: 'R-B', color: '#a93652', description: 'A pragmatic balance between speed and updates.' },
 ]
 
 export const demoTree = {

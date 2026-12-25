@@ -1,8 +1,12 @@
 import { demoTree } from '../data/mockData'
+import { getTreeExample } from '../data/treeExamples'
 
 const delay = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms))
 const apiBase = import.meta.env.VITE_ENGINE_API_URL?.replace(/\/$/, '')
+const statelessApi = import.meta.env.VITE_ENGINE_STATELESS_API === '1'
 const treeIds = new Map()
+const treeKeys = new Map()
+const treeMetrics = new Map()
 const maxVisibleNodes = 15
 const sessionListeners = new Set()
 let currentSession = { source: 'demo', algorithm: null, nodeCount: 0, height: 0, metrics: null }
@@ -28,16 +32,22 @@ async function apiRequest(path, options = {}) {
   return response
 }
 
+async function createEngineTree(algorithm, initialKeys) {
+  const response = await apiRequest('/trees', {
+    method: 'POST',
+    body: JSON.stringify({ algorithm, initialKeys }),
+  })
+  const tree = await response.json()
+  treeIds.set(algorithm, tree.treeId)
+  treeKeys.set(algorithm, [...initialKeys])
+  treeMetrics.set(algorithm, tree.metrics)
+  return tree
+}
+
 async function ensureTree(algorithm) {
   let treeId = treeIds.get(algorithm)
   if (!treeId) {
-    const response = await apiRequest('/trees', {
-      method: 'POST',
-      body: JSON.stringify({ algorithm }),
-    })
-    const tree = await response.json()
-    treeId = tree.treeId
-    treeIds.set(algorithm, treeId)
+    const tree = await createEngineTree(algorithm, treeKeys.get(algorithm) || [])
     return tree
   }
   return { treeId }
@@ -125,12 +135,34 @@ function layoutSnapshot(treeState) {
 
 async function treeCommand(algorithm, action, values = {}) {
   const { treeId } = await ensureTree(algorithm)
+  const initialKeys = treeKeys.get(algorithm) || []
   operationCount += 1
   const response = await apiRequest(`/trees/${encodeURIComponent(treeId)}/operations`, {
     method: 'POST',
-    body: JSON.stringify({ action, ...values }),
+    body: JSON.stringify({
+      action,
+      algorithm,
+      ...(statelessApi ? { initialKeys } : {}),
+      ...values,
+    }),
   })
-  return response.json()
+  const result = await response.json()
+  if (action === 'insert' && result.inserted) {
+    treeKeys.set(algorithm, [...initialKeys, values.key])
+  } else if (action === 'delete' && result.removed) {
+    treeKeys.set(algorithm, initialKeys.filter((key) => key !== values.key))
+  }
+  if (statelessApi && result.tree?.metrics) {
+    const previousMetrics = treeMetrics.get(algorithm) || {}
+    const totals = Object.fromEntries(Object.entries(result.tree.metrics).map(([name, value]) => [
+      name,
+      value + (previousMetrics[name] || 0),
+    ]))
+    treeMetrics.set(algorithm, totals)
+    result.tree.metrics = totals
+  }
+  if (result.treeId) treeIds.set(algorithm, result.treeId)
+  return result
 }
 
 function algorithmLabel(algorithm) {
@@ -200,7 +232,7 @@ export const engineService = {
     return response.json()
   },
 
-  async getTree({ algorithm = 'red-black' } = {}) {
+  async getTree({ algorithm = 'red-black', exampleId } = {}) {
     if (!apiBase) {
       await delay(180)
       const tree = { ...demoTree, nodes: [...demoTree.nodes], edges: [...demoTree.edges], source: 'demo', nodeCount: demoTree.nodes.length, height: 4 }
@@ -208,10 +240,12 @@ export const engineService = {
       return tree
     }
 
-    const existing = await ensureTree(algorithm)
-    const tree = existing.snapshot
-      ? layoutSnapshot(existing)
-      : layoutSnapshot(await (await apiRequest(`/trees/${encodeURIComponent(existing.treeId)}`)).json())
+    const example = exampleId ? getTreeExample(exampleId) : null
+    if (exampleId && (!example || example.algorithm !== algorithm)) {
+      throw new Error('The selected starter tree does not match the active algorithm.')
+    }
+    const created = await createEngineTree(algorithm, example?.keys || [])
+    const tree = layoutSnapshot(created)
     publishSession(tree, algorithm)
     return tree
   },
@@ -354,7 +388,11 @@ export const engineService = {
     const { treeId } = await ensureTree(algorithm)
     const response = await apiRequest(`/trees/${encodeURIComponent(treeId)}/operations`, {
       method: 'POST',
-      body: JSON.stringify({ action: 'validate' }),
+      body: JSON.stringify({
+        action: 'validate',
+        algorithm,
+        ...(statelessApi ? { initialKeys: treeKeys.get(algorithm) || [] } : {}),
+      }),
     })
     const result = (await response.json()).validation
     return { ...result, source: 'engine', status: result.valid ? 'valid' : 'invalid' }

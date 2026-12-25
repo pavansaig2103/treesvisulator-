@@ -24,4 +24,5 @@ if (process.platform !== 'win32') chmodSync(enginePath, 0o755)
 run(process.execPath, ['node_modules/vite/bin/vite.js', 'build'], {
   ...process.env,
   VITE_ENGINE_API_URL: '/api',
+  VITE_ENGINE_STATELESS_API: '1',
 })

@@ -22,6 +22,7 @@ const actions = new Set([
   'validate',
 ])
 const maxDatasetSize = 200_000
+const maxInitialTreeKeys = 1_000
 
 function asyncRoute(handler) {
   return (request, response, next) => {
@@ -54,6 +55,32 @@ function requireInteger(value, label) {
     throw error
   }
   return value
+}
+
+function readInitialKeys(body) {
+  if (!Object.hasOwn(body, 'initialKeys')) return null
+  if (!Array.isArray(body.initialKeys) || body.initialKeys.length > maxInitialTreeKeys) {
+    const error = new Error(`initialKeys must be an array of at most ${maxInitialTreeKeys} unique 32-bit integers.`)
+    error.status = 400
+    throw error
+  }
+  const keys = body.initialKeys.map((key, index) => requireInteger(key, `initialKeys[${index}]`))
+  if (new Set(keys).size !== keys.length) {
+    const error = new Error('initialKeys must not contain duplicate values.')
+    error.status = 400
+    throw error
+  }
+  return keys
+}
+
+async function createTree(worker, algorithm, treeId, initialKeys) {
+  const created = await worker.request({ command: 'create', treeId, algorithm })
+  let tree = created.data
+  for (const key of initialKeys) {
+    const inserted = await worker.request({ command: 'insert', treeId, key })
+    tree = inserted.data.tree
+  }
+  return tree
 }
 
 function treeCommand(action, body) {
@@ -120,8 +147,9 @@ export function createApp({ worker = new EngineWorker() } = {}) {
     const body = requireObjectBody(request)
     const algorithm = requireAlgorithm(body.algorithm)
     const treeId = randomUUID()
-    const result = await worker.request({ command: 'create', treeId, algorithm })
-    response.status(201).json(result.data)
+    const initialKeys = readInitialKeys(body) || []
+    const tree = await createTree(worker, algorithm, treeId, initialKeys)
+    response.status(201).json({ ...tree, treeId, algorithm })
   }))
 
   app.get('/api/trees/:treeId', asyncRoute(async (request, response) => {
@@ -141,9 +169,22 @@ export function createApp({ worker = new EngineWorker() } = {}) {
       error.status = 400
       throw error
     }
+    const initialKeys = readInitialKeys(body)
+    let treeId = request.params.treeId
+    if (initialKeys) {
+      const algorithm = requireAlgorithm(body.algorithm)
+      treeId = randomUUID()
+      await createTree(worker, algorithm, treeId, initialKeys)
+      await worker.request({ command: 'resetMetrics', treeId })
+    }
     const command = treeCommand(body.action, body)
-    command.treeId = request.params.treeId
-    const result = await worker.request(command)
+    command.treeId = treeId
+    let result
+    try {
+      result = await worker.request(command)
+    } finally {
+      if (initialKeys) await worker.request({ command: 'destroy', treeId })
+    }
     response.json(result.data)
   }))
 

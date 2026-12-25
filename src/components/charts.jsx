@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
-const COLORS = { BST: '#f6b6a6', AVL: '#f58a62', 'Red-Black': '#e99aa8' }
+const COLORS = { BST: '#F7F1EA', AVL: '#d596a3', 'Red-Black': '#a93652' }
 
 const tooltipStyle = {
   contentStyle: { background: 'rgba(42,31,46,.96)', border: '1px solid rgba(255,255,255,.14)', borderRadius: 12, color: '#fff', fontSize: 12 },

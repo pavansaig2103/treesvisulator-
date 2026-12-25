@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDownWideNarrow, ArrowUpWideNarrow, ChevronDown, CircleHelp, Clock3, CornerDownRight, GitBranch, Layers, Plus, RotateCcw, Search, Trash2 } from 'lucide-react'
+import { ArrowDownWideNarrow, ArrowUpWideNarrow, CircleHelp, Clock3, CornerDownRight, Layers, Plus, RotateCcw, Search, Trash2 } from 'lucide-react'
 import { algorithms, demoTree } from '../data/mockData'
+import { getTreeExamples, getTreeExample } from '../data/treeExamples'
 import { engineService } from '../services/engineService'
 import { GlassCard, GradientButton, LoadingState, SectionHeading, StatusBadge } from './common'
 
@@ -40,6 +41,7 @@ function TreeCanvas({ tree, highlighted, algorithm }) {
 
 export function TreeLab({ notify }) {
   const [algorithm, setAlgorithm] = useState('red-black')
+  const [exampleId, setExampleId] = useState('red-black-classic')
   const [action, setAction] = useState('insert')
   const [key, setKey] = useState('')
   const [tree, setTree] = useState(() => engineService.isConnected
@@ -58,6 +60,8 @@ export function TreeLab({ notify }) {
     tone: 'muted',
   }])
   const selectedAlgorithm = algorithms.find((item) => item.id === algorithm)
+  const examples = getTreeExamples(algorithm)
+  const selectedExample = getTreeExample(exampleId)
 
   useEffect(() => {
     let active = true
@@ -65,9 +69,19 @@ export function TreeLab({ notify }) {
     setTree(engineService.isConnected
       ? { nodes: [], edges: [], source: 'loading', nodeCount: 0, height: 0 }
       : { ...demoTree, nodes: [...demoTree.nodes], edges: [...demoTree.edges], source: 'demo', nodeCount: demoTree.nodes.length, height: 4 })
-    engineService.getTree({ algorithm })
+    engineService.getTree({ algorithm, exampleId })
       .then((nextTree) => {
-        if (active) setTree(nextTree)
+        if (active) {
+          setTree(nextTree)
+          if (nextTree.source === 'engine' && selectedExample) {
+            setLog((current) => [{
+              action: `Loaded ${selectedExample.label}`,
+              detail: `${selectedExample.keys.length} starter keys built by the C++ ${selectedAlgorithm.name}.`,
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              tone: 'muted',
+            }, ...current].slice(0, 8))
+          }
+        }
       })
       .catch((error) => {
         if (active) {
@@ -79,7 +93,7 @@ export function TreeLab({ notify }) {
         if (active) setBusy(false)
       })
     return () => { active = false }
-  }, [algorithm])
+  }, [algorithm, exampleId])
 
   const execute = async (event) => {
     event.preventDefault()
@@ -150,10 +164,16 @@ export function TreeLab({ notify }) {
       <div className="visualizer-layout">
         <GlassCard className="visual-main">
           <div className="visual-toolbar">
-            <div><div className="panel-title">Structure view <CircleHelp size={14} /></div><div className="panel-subtitle">A small, inspectable dataset for hands-on exploration</div></div>
-            <label className="select-wrap"><GitBranch size={15} /><select value={algorithm} onChange={(event) => { setAlgorithm(event.target.value); setHighlighted(null) }}>{algorithms.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><ChevronDown size={13} /></label>
+            <div><div className="panel-title">Tree structure <CircleHelp size={14} /></div><div className="panel-subtitle">Choose a 15-key example, then edit it with live C++ operations.</div></div>
+            <label className="tree-algorithm-select"><span>ALGORITHM</span><select value={algorithm} onChange={(event) => { const nextAlgorithm = event.target.value; setAlgorithm(nextAlgorithm); setExampleId(getTreeExamples(nextAlgorithm)[0].id); setHighlighted(null) }}>{algorithms.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           </div>
-          <div className="tree-stats"><span><i className="stat-dot" />{tree?.nodeCount ?? tree?.nodes.length ?? 0} nodes</span><span><Layers size={13} />Height {tree?.height ?? 0}</span><span><span className="color-square" style={{ background: selectedAlgorithm.color }} />{selectedAlgorithm.short} selected</span><span className="tree-muted">{tree?.source === 'engine' ? 'Measured engine state' : tree?.source === 'loading' ? 'Connecting' : 'Illustrative only'}</span></div>
+          <div className="example-picker" aria-label={`${selectedAlgorithm.name} starter examples`}>
+            {examples.map((example, index) => <button key={example.id} type="button" className={`example-option ${exampleId === example.id ? 'example-option-active' : ''}`} onClick={() => { setExampleId(example.id); setHighlighted(null) }} disabled={busy}>
+              <span className="example-option-number">0{index + 1}</span><span className="example-option-copy"><b>{example.label}</b><small>{example.keys.length} values · {example.description}</small></span>
+              <span className="example-option-check">{exampleId === example.id ? 'Selected' : 'Load tree'}</span>
+            </button>)}
+          </div>
+          <div className="tree-stats"><span><i className="stat-dot" />{tree?.nodeCount ?? tree?.nodes.length ?? 0} {tree?.nodeCount === 1 ? 'node' : 'nodes'}</span><span><Layers size={13} />Height {tree?.height ?? 0}</span><span><span className="color-square" style={{ background: selectedAlgorithm.color }} />{selectedAlgorithm.short} selected</span><span className="tree-muted">{tree?.source === 'engine' ? 'Live C++ tree' : tree?.source === 'loading' ? 'Building example…' : 'Illustrative only'}</span></div>
           <TreeCanvas tree={tree} highlighted={highlighted} algorithm={algorithm} />
           <div className="canvas-caption"><span>Each circle is a key in the tree</span><span>Scroll horizontally to inspect the full diagram</span></div>
         </GlassCard>
@@ -162,7 +182,7 @@ export function TreeLab({ notify }) {
             <div className="panel-title">Run an operation</div><div className="panel-subtitle">Requests are routed through the engine service.</div>
             <div className="action-switch">{actionItems.map((item) => { const Icon = item.icon; return <button key={item.id} className={action === item.id ? 'action-active' : ''} onClick={() => setAction(item.id)}><Icon size={14} />{item.label}</button> })}</div>
             <form onSubmit={execute}><label className="field-label" htmlFor="tree-key">KEY VALUE</label><div className="input-row"><input id="tree-key" type="number" value={key} onChange={(event) => setKey(event.target.value)} placeholder="e.g. 42" /><GradientButton type="submit" icon={Plus} disabled={busy}>{busy ? 'Sending…' : 'Run'}</GradientButton></div></form>
-            <div className="inline-info"><CircleHelp size={14} /><span>{tree?.source === 'engine' ? 'Operations are executed by the selected C++ tree implementation.' : tree?.source === 'demo' ? 'Demo mode responds with a fixed sample; mutations do not change the illustration.' : 'Waiting for the C++ engine connection.'}</span></div>
+            <div className="inline-info"><CircleHelp size={14} /><span>{tree?.source === 'engine' ? 'Insert, search, and delete run against the selected C++ tree.' : tree?.source === 'demo' ? 'Connect the C++ engine to load editable starter trees.' : 'Waiting for the C++ engine connection.'}</span></div>
             <div className="quick-actions"><span className="field-label">QUICK QUERIES</span><button onClick={() => quickAction('find minimum')}><ArrowDownWideNarrow size={14} />Minimum</button><button onClick={() => quickAction('find maximum')}><ArrowUpWideNarrow size={14} />Maximum</button><button onClick={() => quickAction('inorder traversal')}><CornerDownRight size={14} />Inorder</button><button onClick={() => quickAction('level-order traversal')}><Layers size={14} />Level order</button></div>
             <form className="query-form" onSubmit={runQuery}>
               <label className="field-label" htmlFor="query-kind">PREDECESSOR · SUCCESSOR · RANGE</label>
