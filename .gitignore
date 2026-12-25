@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vercel/
+.vscode/
+.env
+.env.*
+!.env.example
+core/build/
+core/vercel-build/
