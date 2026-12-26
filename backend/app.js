@@ -162,7 +162,7 @@ export function createApp({ worker = new EngineWorker() } = {}) {
     response.json(result.data)
   }))
 
-  app.post('/api/trees/:treeId/operations', asyncRoute(async (request, response) => {
+  const handleTreeOperation = asyncRoute(async (request, response) => {
     const body = requireObjectBody(request)
     if (typeof body.action !== 'string' || !actions.has(body.action)) {
       const error = new Error('Unsupported tree action.')
@@ -170,12 +170,16 @@ export function createApp({ worker = new EngineWorker() } = {}) {
       throw error
     }
     const initialKeys = readInitialKeys(body)
-    let treeId = request.params.treeId
+    let treeId = request.params.treeId || body.treeId
     if (initialKeys) {
       const algorithm = requireAlgorithm(body.algorithm)
       treeId = randomUUID()
       await createTree(worker, algorithm, treeId, initialKeys)
       await worker.request({ command: 'resetMetrics', treeId })
+    } else if (typeof treeId !== 'string' || !treeId.trim()) {
+      const error = new Error('treeId is required when initialKeys are not provided.')
+      error.status = 400
+      throw error
     }
     const command = treeCommand(body.action, body)
     command.treeId = treeId
@@ -186,7 +190,9 @@ export function createApp({ worker = new EngineWorker() } = {}) {
       if (initialKeys) await worker.request({ command: 'destroy', treeId })
     }
     response.json(result.data)
-  }))
+  })
+  app.post('/api/trees/:treeId/operations', handleTreeOperation)
+  app.post('/api/operations', handleTreeOperation)
 
   app.post('/api/benchmarks', asyncRoute(async (request, response) => {
     const body = requireObjectBody(request)

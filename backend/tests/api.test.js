@@ -81,10 +81,10 @@ describe('TREEBENCH engine API', () => {
     const created = await createdResponse.json()
     assert.equal(created.snapshot.nodes.length, 15)
 
-    const insertResponse = await fetch(`${baseUrl}/api/trees/${created.treeId}/operations`, {
+    const insertResponse = await fetch(`${baseUrl}/api/operations`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ action: 'insert', algorithm: 'avl', initialKeys, key: 99 }),
+      body: JSON.stringify({ action: 'insert', algorithm: 'avl', treeId: created.treeId, initialKeys, key: 99 }),
     })
     assert.equal(insertResponse.status, 200)
     const inserted = await insertResponse.json()
@@ -92,12 +92,13 @@ describe('TREEBENCH engine API', () => {
     assert.equal(inserted.tree.snapshot.nodes.length, 16)
     assert.notEqual(inserted.treeId, created.treeId)
 
-    const deleteResponse = await fetch(`${baseUrl}/api/trees/${inserted.treeId}/operations`, {
+    const deleteResponse = await fetch(`${baseUrl}/api/operations`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         action: 'delete',
         algorithm: 'avl',
+        treeId: inserted.treeId,
         initialKeys: [...initialKeys, 99],
         key: 99,
       }),
@@ -121,12 +122,13 @@ describe('TREEBENCH engine API', () => {
       const created = await createdResponse.json()
       assert.equal(created.snapshot.nodes.length, 15)
 
-      const validationResponse = await fetch(`${baseUrl}/api/trees/${created.treeId}/operations`, {
+      const validationResponse = await fetch(`${baseUrl}/api/operations`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           action: 'validate',
           algorithm: example.algorithm,
+          treeId: created.treeId,
           initialKeys: example.keys,
         }),
       })

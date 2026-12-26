@@ -137,11 +137,12 @@ async function treeCommand(algorithm, action, values = {}) {
   const { treeId } = await ensureTree(algorithm)
   const initialKeys = treeKeys.get(algorithm) || []
   operationCount += 1
-  const response = await apiRequest(`/trees/${encodeURIComponent(treeId)}/operations`, {
+  const response = await apiRequest('/operations', {
     method: 'POST',
     body: JSON.stringify({
       action,
       algorithm,
+      treeId,
       ...(statelessApi ? { initialKeys } : {}),
       ...values,
     }),
@@ -386,11 +387,12 @@ export const engineService = {
     }
 
     const { treeId } = await ensureTree(algorithm)
-    const response = await apiRequest(`/trees/${encodeURIComponent(treeId)}/operations`, {
+    const response = await apiRequest('/operations', {
       method: 'POST',
       body: JSON.stringify({
         action: 'validate',
         algorithm,
+        treeId,
         ...(statelessApi ? { initialKeys: treeKeys.get(algorithm) || [] } : {}),
       }),
     })

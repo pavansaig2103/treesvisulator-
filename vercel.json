@@ -5,6 +5,10 @@
     "api/[...path].js": {
       "includeFiles": "core/vercel-build/treebench_engine",
       "maxDuration": 60
+    },
+    "api/operations.js": {
+      "includeFiles": "core/vercel-build/treebench_engine",
+      "maxDuration": 60
     }
   }
 }
