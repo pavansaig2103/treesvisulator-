@@ -169,24 +169,33 @@ body { background:radial-gradient(ellipse at 12% 3%,rgba(147,57,74,.4),transpare
 .example-option-check { flex:none;color:rgba(255,255,255,.66);font-size:9px;font-weight:700; }
 
 :root { --cherry:#670626;--ivory:#F7F1EA;--coral:#a93652;--orange:#bc6471;--peach:#F7F1EA;--pink:#d99aa5;--text:#F7F1EA;--muted:rgba(247,241,234,.78);--subtle:rgba(247,241,234,.62);--border:rgba(247,241,234,.16); }
-body { background:radial-gradient(ellipse at 83% 8%,rgba(247,241,234,.18),transparent 34%),radial-gradient(ellipse at 57% 94%,rgba(247,241,234,.11),transparent 42%),radial-gradient(ellipse at 3% 73%,rgba(177,49,78,.32),transparent 34%),linear-gradient(138deg,#350211 0%,#670626 42%,#7b1636 72%,#4b071f 100%);background-attachment:fixed;color:var(--ivory); }
+body {
+  background-color:#261720;
+  background-image:
+    radial-gradient(ellipse 78% 66% at 76% -8%,rgba(247,241,234,.22) 0%,rgba(247,241,234,.08) 34%,transparent 72%),
+    radial-gradient(ellipse 58% 62% at 104% 45%,rgba(193,119,137,.2) 0%,transparent 72%),
+    radial-gradient(ellipse 76% 54% at 20% 106%,rgba(125,48,73,.3) 0%,transparent 72%),
+    linear-gradient(132deg,#261720 0%,#3d2030 38%,#562b40 68%,#321b29 100%);
+  background-attachment:fixed;
+  color:var(--ivory);
+}
 button:focus-visible,input:focus-visible,select:focus-visible { outline-color:rgba(247,241,234,.9); }
-.ambient-one { background:#F7F1EA;opacity:.17; }
-.ambient-two { background:#a42b4d;opacity:.24; }
-.ambient-three { background:#e4c8bd;opacity:.13; }
-.sidebar { background:rgba(42,3,17,.9);border-right-color:rgba(247,241,234,.13); }
-.topbar { background:rgba(61,4,24,.74);border-bottom-color:rgba(247,241,234,.13); }
-.glass-card { border-color:rgba(247,241,234,.17);background:linear-gradient(135deg,rgba(247,241,234,.11),rgba(77,5,29,.39));box-shadow:0 14px 38px rgba(23,1,9,.22),inset 0 1px rgba(247,241,234,.06); }
+.ambient-one { background:#F7F1EA;opacity:.2; }
+.ambient-two { background:#b16b82;opacity:.16; }
+.ambient-three { background:#F7F1EA;opacity:.1; }
+.sidebar { background:rgba(35,20,29,.84);border-right-color:rgba(247,241,234,.15); }
+.topbar { background:rgba(48,28,39,.64);border-bottom-color:rgba(247,241,234,.15); }
+.glass-card { border-color:rgba(247,241,234,.2);background:linear-gradient(135deg,rgba(247,241,234,.105),rgba(247,241,234,.035) 48%,rgba(63,27,44,.3));box-shadow:0 14px 38px rgba(23,1,9,.2),inset 0 1px rgba(247,241,234,.09); }
 .glass-card:hover { border-color:rgba(247,241,234,.3); }
 .glass-panel { border-color:rgba(247,241,234,.2);background:rgba(247,241,234,.08); }
-.hero-banner { background:radial-gradient(ellipse at 74% 15%,rgba(247,241,234,.26),transparent 35%),linear-gradient(118deg,rgba(57,3,20,.98),rgba(103,6,38,.96) 53%,rgba(132,24,57,.93));border-color:rgba(247,241,234,.24); }
-.hero-banner:after { background:radial-gradient(ellipse at 70% 0%,rgba(247,241,234,.32),transparent 45%),radial-gradient(ellipse at 82% 100%,rgba(205,112,126,.3),transparent 48%); }
+.hero-banner { background:radial-gradient(ellipse at 76% 16%,rgba(247,241,234,.32),transparent 42%),linear-gradient(118deg,rgba(48,25,38,.97),rgba(103,28,55,.94) 52%,rgba(134,59,78,.88));border-color:rgba(247,241,234,.26); }
+.hero-banner:after { background:radial-gradient(ellipse at 70% 0%,rgba(247,241,234,.3),transparent 48%),radial-gradient(ellipse at 82% 100%,rgba(205,143,151,.27),transparent 52%); }
 .button-primary { color:#fff;background:linear-gradient(120deg,#9b2849,#670626 68%,#4a061f);box-shadow:0 6px 18px rgba(35,1,13,.32); }
 .button-primary:hover:not(:disabled) { box-shadow:0 8px 22px rgba(28,1,10,.4); }
 .nav-active { background:linear-gradient(92deg,rgba(247,241,234,.17),rgba(247,241,234,.045));box-shadow:inset 2px 0 #F7F1EA; }
 .nav-active svg,.nav-active:hover svg { color:#F7F1EA; }
 .metric-icon,.metric-icon-accent { color:#F7F1EA;background:rgba(247,241,234,.11); }
-.tree-canvas { border-color:rgba(247,241,234,.14);background:radial-gradient(ellipse at 50% 18%,rgba(247,241,234,.12),transparent 48%),rgba(35,2,15,.56); }
+.tree-canvas { border-color:rgba(247,241,234,.18);background:radial-gradient(ellipse at 52% 8%,rgba(247,241,234,.13),transparent 55%),linear-gradient(145deg,rgba(44,24,36,.8),rgba(35,18,29,.88)); }
 .tree-edge { stroke:rgba(247,241,234,.48);stroke-width:.45; }
 .tree-algorithm-select select { border-color:rgba(247,241,234,.24);background:rgba(39,2,15,.72); }
 .algorithm-pill.pill-selected,.size-options button.size-active { background:rgba(247,241,234,.16);border-color:rgba(247,241,234,.42);color:#fff; }
