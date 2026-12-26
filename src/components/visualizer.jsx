@@ -80,6 +80,13 @@ export function TreeLab({ notify }) {
               time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
               tone: 'muted',
             }, ...current].slice(0, 8))
+          } else if (nextTree.source === 'engine') {
+            setLog((current) => [{
+              action: 'Custom tree ready',
+              detail: `An empty ${selectedAlgorithm.name} is ready. Insert keys manually, then search or delete them.`,
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              tone: 'muted',
+            }, ...current].slice(0, 8))
           }
         }
       })
@@ -164,7 +171,7 @@ export function TreeLab({ notify }) {
       <div className="visualizer-layout">
         <GlassCard className="visual-main">
           <div className="visual-toolbar">
-            <div><div className="panel-title">Tree structure <CircleHelp size={14} /></div><div className="panel-subtitle">Choose a 15-key example, then edit it with live C++ operations.</div></div>
+            <div><div className="panel-title">Tree structure <CircleHelp size={14} /></div><div className="panel-subtitle">Load a starter example or create an empty tree for manual operations.</div></div>
             <label className="tree-algorithm-select"><span>ALGORITHM</span><select value={algorithm} onChange={(event) => { const nextAlgorithm = event.target.value; setAlgorithm(nextAlgorithm); setExampleId(getTreeExamples(nextAlgorithm)[0].id); setHighlighted(null) }}>{algorithms.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           </div>
           <div className="example-picker" aria-label={`${selectedAlgorithm.name} starter examples`}>
@@ -172,6 +179,10 @@ export function TreeLab({ notify }) {
               <span className="example-option-number">0{index + 1}</span><span className="example-option-copy"><b>{example.label}</b><small>{example.keys.length} values · {example.description}</small></span>
               <span className="example-option-check">{exampleId === example.id ? 'Selected' : 'Load tree'}</span>
             </button>)}
+            <button type="button" className={`example-option custom-example-option ${exampleId === null ? 'example-option-active' : ''}`} onClick={() => { setExampleId(null); setHighlighted(null) }} disabled={busy}>
+              <span className="example-option-number">+</span><span className="example-option-copy"><b>Create your own</b><small>Start empty, then insert, find, and delete keys manually.</small></span>
+              <span className="example-option-check">{exampleId === null ? 'Selected' : 'Start empty'}</span>
+            </button>
           </div>
           <div className="tree-stats"><span><i className="stat-dot" />{tree?.nodeCount ?? tree?.nodes.length ?? 0} {tree?.nodeCount === 1 ? 'node' : 'nodes'}</span><span><Layers size={13} />Height {tree?.height ?? 0}</span><span><span className="color-square" style={{ background: selectedAlgorithm.color }} />{selectedAlgorithm.short} selected</span><span className="tree-muted">{tree?.source === 'engine' ? 'Live C++ tree' : tree?.source === 'loading' ? 'Building example…' : 'Illustrative only'}</span></div>
           <TreeCanvas tree={tree} highlighted={highlighted} algorithm={algorithm} />

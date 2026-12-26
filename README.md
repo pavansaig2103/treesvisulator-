@@ -8,21 +8,12 @@ The tree visualizer includes two saved 15-key starter examples for each of BST, 
 
 ```sh
 npm install
-npm run dev
-```
-
-## Run the C++ API and frontend together
-
-Build the engine, start the API, then run Vite in a separate terminal:
-
-```sh
 cmake -S core -B core/build
 cmake --build core/build
-npm run server
 npm run dev
 ```
 
-Copy `.env.example` to `.env` to set `VITE_ENGINE_API_URL=/api` and route the UI to the API through the Vite dev proxy. The API listens on `127.0.0.1:3001`; set `TREEBENCH_ENGINE_PATH` if the compiled executable is elsewhere. For a separate frontend origin, configure `TREEBENCH_ALLOWED_ORIGINS`.
+`npm run dev` starts the C++ API and Vite together, waits for the engine to be ready, and proxies `/api` requests to `127.0.0.1:3001`. The API uses `core/build/treebench_engine`; set `TREEBENCH_ENGINE_PATH` if the compiled executable is elsewhere. For a separate frontend origin, configure `TREEBENCH_ALLOWED_ORIGINS`. To run the API by itself, use `npm run server`.
 
 When `VITE_ENGINE_API_URL` is unset, the frontend intentionally remains in demo mode. Demo snapshots and illustrative comparison profiles live in `src/data/mockData.js`; benchmark and validation results are not presented as measured engine output in that mode.
 

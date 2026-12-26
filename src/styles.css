@@ -158,6 +158,7 @@ body { background:radial-gradient(ellipse at 12% 3%,rgba(147,57,74,.4),transpare
 .tree-algorithm-select select { width:100%;height:36px;padding:0 10px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:rgba(35,4,17,.55);color:#fff;font-size:11px; }
 .tree-algorithm-select option { background:#670626;color:#fff; }
 .example-picker { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 12px; }
+.custom-example-option { grid-column:1/-1; }
 .example-option { display:flex;align-items:center;gap:10px;min-width:0;padding:10px 11px;border:1px solid rgba(247,241,234,.13);border-radius:10px;background:rgba(247,241,234,.045);text-align:left;cursor:pointer;transition:background .18s,border-color .18s,transform .18s; }
 .example-option:hover:not(:disabled) { background:rgba(247,241,234,.09);border-color:rgba(247,241,234,.3);transform:translateY(-1px); }
 .example-option:disabled { cursor:wait;opacity:.64; }
